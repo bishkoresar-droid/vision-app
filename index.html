@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vision</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0e0f12; --card: #1b1d22; --text: #f2f3f5; --muted: #8b8f98;
+    --line: #2a2d34; --green: #34c759; --orange: #ff9f0a; --red: #ff453a; --blue: #4c8dff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 16px 16px 32px; }
+  header { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; }
+  .logo { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 20px;
+    background: linear-gradient(135deg, #4c8dff, #8a5cff); }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .card { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .big { font-size: 46px; font-weight: 800; line-height: 1;
+    background: linear-gradient(90deg, #ff453a, #ff9f0a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big small { font-size: 16px; color: var(--muted); -webkit-text-fill-color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row .l { flex: 1; min-width: 0; }
+  .row .r { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--green); border-radius: 3px; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 8px; background: #2a2d34; color: var(--muted); margin-right: 6px; }
+  .overdue { color: var(--red); }
+  .empty { color: var(--muted); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .stat { background: #23262c; border-radius: 14px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 22px; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">V</div>
+  <div><h1>Vision</h1><div class="sub" id="upd"></div></div>
+</header>
+
+<div class="card">
+  <h2>Vision сэкономил вам за неделю</h2>
+  <div class="big" id="saved"></div>
+  <div class="stats">
+    <div class="stat"><b id="cnt"></b><span>дел сделано</span></div>
+    <div class="stat"><b id="open"></b><span>задач открыто</span></div>
+  </div>
+</div>
+
+<div class="card"><h2>По направлениям</h2><div id="cats"></div></div>
+<div class="card"><h2>Задачи</h2><div id="tasks"></div></div>
+<div class="card"><h2>Книга обещаний</h2><div id="prom"></div></div>
+<div class="card"><h2>Сделано на неделе</h2><div id="done"></div></div>
+<footer>Голос: бесплатно · Microsoft Edge TTS</footer>
+
+<script>
+const D = {"updated":"12.12, 10:20","week":"07.12–13.12","weekMin":225,"weekCount":11,"byCat":[{"cat":"КП","n":3,"min":95},{"cat":"Документы","n":3,"min":60},{"cat":"Прочее","n":2,"min":35},{"cat":"Счета","n":1,"min":15},{"cat":"База знаний","n":1,"min":10},{"cat":"Задачи","n":1,"min":10}],"done":[{"date":"11.12.2026","cat":"Документы","what":"Документы: выполнено","min":20},{"date":"11.12.2026","cat":"Прочее","what":"Прочее: выполнено","min":20},{"date":"11.12.2026","cat":"Прочее","what":"Прочее: выполнено","min":15},{"date":"11.12.2026","cat":"Задачи","what":"Задачи: выполнено","min":10},{"date":"11.12.2026","cat":"База знаний","what":"База знаний: выполнено","min":10},{"date":"11.12.2026","cat":"КП","what":"КП: выполнено","min":20},{"date":"11.12.2026","cat":"КП","what":"КП: выполнено","min":30},{"date":"11.12.2026","cat":"КП","what":"КП: выполнено","min":45},{"date":"11.12.2026","cat":"Документы","what":"Документы: выполнено","min":10},{"date":"11.12.2026","cat":"Документы","what":"Документы: выполнено","min":30},{"date":"11.12.2026","cat":"Счета","what":"Счета: выполнено","min":15}],"tasks":[{"n":"1","what":"Задача 1","due":"пн 14.12.2026","st":"⬜","overdue":false},{"n":"2","what":"Задача 2","due":"пн 14.12.2026","st":"⬜","overdue":false},{"n":"3","what":"Задача 3","due":"сб 12.12.2026","st":"⬜","overdue":false}],"promises":[]};
+const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hm = m => m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60}<small>мин</small>` : `${m}<small>мин</small>`;
+$("upd").textContent = `Неделя ${D.week} · обновлено ${D.updated}`;
+$("saved").innerHTML = hm(D.weekMin);
+$("cnt").textContent = D.weekCount;
+$("open").textContent = D.tasks.length;
+const max = Math.max(1, ...D.byCat.map(c => c.min));
+$("cats").innerHTML = D.byCat.length ? D.byCat.map(c =>
+  `<div class="row"><div class="l">${esc(c.cat)} <span class="r">· ${c.n}</span><div class="bar"><i style="width:${c.min / max * 100}%"></i></div></div><div class="r">${c.min} мин</div></div>`).join("")
+  : `<div class="empty">Пока пусто</div>`;
+$("tasks").innerHTML = D.tasks.length ? D.tasks.map(t =>
+  `<div class="row"><div class="l">${esc(t.what)}</div><div class="r ${t.overdue ? "overdue" : ""}">${esc(t.due)}</div></div>`).join("")
+  : `<div class="empty">Открытых задач нет 🎉</div>`;
+$("prom").innerHTML = D.promises.length ? D.promises.map(p =>
+  `<div class="row"><div class="l"><b>${esc(p.to)}</b>: ${esc(p.what)}</div><div class="r">${esc(p.due)}</div></div>`).join("")
+  : `<div class="empty">Обещаний нет. Скажите Vision «я обещал…» — он запишет.</div>`;
+$("done").innerHTML = D.done.length ? D.done.map(e =>
+  `<div class="row"><div class="l"><span class="tag">${esc(e.cat)}</span>${esc(e.what)}</div><div class="r">${esc(e.date.slice(0, 5))}</div></div>`).join("")
+  : `<div class="empty">Пока ничего</div>`;
+</script>
+</body>
+</html>
